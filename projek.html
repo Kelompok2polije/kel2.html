@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KSIX Café & Waronk K16 - Pesan</title>
+  <style>
+    /* ---- Reset & Base ---- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter, Poppins, system-ui, sans-serif;background:#ffffff;color:#222;line-height:1.45}
+    a{color:inherit;text-decoration:none}
+    .container{width:92%;max-width:1100px;margin:28px auto}
+
+    /* ---- Header ---- */
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #eee}
+    .logo{font-weight:800;color:#111;font-size:20px}
+    nav a{margin-left:18px;color:#555;font-weight:600}
+    nav a:hover{color:#000}
+
+    /* ---- Hero ---- */
+    .hero{display:flex;align-items:center;gap:18px;padding:28px 0}
+    .hero .left{flex:1}
+    .hero h1{font-size:28px;color:#111;margin-bottom:6px}
+    .hero p{color:#555}
+
+    /* ---- Grid / Menu ---- */
+    .sections{margin-top:20px}
+    .section{margin-bottom:34px}
+    .section h2{font-size:18px;color:#111;margin-bottom:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+
+    .card{
+      background:#fff;border:1px solid #eee;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.04)
+    }
+    .thumb{width:100%;height:140px;border-radius:8px;overflow:hidden;background:#f4f4f4;display:flex;align-items:center;justify-content:center}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .card h3{font-size:15px;color:#111;margin:0}
+    .price{color:#333;font-weight:700}
+    .controls{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+    .qty-controls{display:flex;align-items:center;gap:8px}
+    .qty-controls button{width:34px;height:34px;border-radius:8px;border:1px solid #ddd;background:#fafafa;font-weight:700;cursor:pointer}
+    .qty-controls span{min-width:28px;text-align:center;font-weight:700}
+
+    /* ---- Pesanan side / bottom ---- */
+    .order-bar{
+      position:sticky;bottom:18px;
+      background:#fff;border:1px solid #eee;padding:14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;
+      box-shadow:0 12px 30px rgba(0,0,0,0.06);gap:12px;margin-top:18px;flex-wrap:wrap;
+    }
+    .order-info{font-size:15px;color:#111}
+    .order-actions{display:flex;gap:8px;align-items:center}
+    .btn{background:#111;color:#fff;padding:10px 14px;border-radius:9px;border:none;cursor:pointer;font-weight:700}
+    .btn.ghost{background:transparent;color:#111;border:1px solid #ddd}
+    .total{font-weight:800;font-size:16px}
+
+    /* ---- Modal ---- */
+    .modal{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
+      padding:24px;visibility:hidden;opacity:0;transition:opacity .18s,visibility .18s;z-index:999;
+    }
+    .modal.show{visibility:visible;opacity:1}
+    .modal-card{background:#fff;padding:18px;border-radius:12px;max-width:720px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.2)}
+    .modal-row{display:flex;gap:14px;align-items:flex-start}
+    .modal-left{flex:1}
+    .modal-right{width:320px}
+    .modal h3{margin-bottom:8px}
+    .order-list{max-height:300px;overflow:auto;border:1px dashed #eee;padding:8px;border-radius:8px;margin-bottom:10px}
+    .order-list div{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px solid #fafafa}
+    .pay-option{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #eee;border-radius:8px;margin-bottom:8px;cursor:pointer}
+    .pay-option input{accent-color:#111}
+    .bank-details{background:#fafafa;padding:10px;border-radius:8px;border:1px solid #f0f0f0;margin-top:8px}
+    .qr-img{width:100%;border-radius:8px;display:block}
+
+    /* ---- Small ---- */
+    .muted{color:#666;font-size:13px}
+    @media (max-width:700px){
+      .modal-row{flex-direction:column}
+      .modal-right{width:100%}
+      .hero{flex-direction:column;align-items:flex-start}
+      .order-bar{flex-direction:column;align-items:stretch}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="logo">KSIX Café & Waronk K16</div>
+      <nav>
+        <a href="#kopi">Kopi</a>
+        <a href="#prei">Prei Kopi</a>
+        <a href="#camilan">Camilan</a>
+        <a href="#penyet">Penyet</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="left">
+        <h1>Menu & Pemesanan</h1>
+        <p class="muted">Pilih menu favoritmu, atur jumlah, lalu konfirmasi pembayaran. Pesanan akan dikirim via WhatsApp setelah konfirmasi.</p>
+      </div>
+      <div class="right">
+        <!-- kosong for alignment -->
+      </div>
+    </section>
+
+    <!-- Menu Sections -->
+    <main class="sections">
+
+      <!-- KOPI -->
+      <section id="kopi" class="section">
+        <h2>Kopi</h2>
+        <div class="grid" id="grid-kopi"></div>
+      </section>
+
+      <!-- PREI KOPI -->
+      <section id="prei" class="section">
+        <h2>Prei Kopi / Non-Kopi</h2>
+        <div class="grid" id="grid-prei"></div>
+      </section>
+
+      <!-- CAMILAN -->
+      <section id="camilan" class="section">
+        <h2>Camilan</h2>
+        <div class="grid" id="grid-camilan"></div>
+      </section>
+
+      <!-- PENYET -->
+      <section id="penyet" class="section">
+        <h2>Makanan Berat (Penyet & Ricebowl)</h2>
+        <div class="grid" id="grid-penyet"></div>
+      </section>
+
+      <!-- Order bar -->
+      <div class="order-bar" id="orderBar" aria-live="polite">
+        <div class="order-info">
+          <div class="muted">Pesanan</div>
+          <div class="total" id="orderTotal">Belum ada pesanan</div>
+          <div class="muted" id="orderCount"></div>
+        </div>
+        <div class="order-actions">
+          <button class="btn ghost" onclick="resetPesanan()">Reset</button>
+          <button class="btn" onclick="bukaModal()">Kirim Pesanan</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modal Konfirmasi -->
+  <div class="modal" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 id="modalTitle">Konfirmasi Pesanan</h3>
+        <button onclick="tutupModal()" class="btn ghost">Tutup</button>
+      </div>
+
+      <div class="modal-row">
+        <div class="modal-left">
+          <div class="muted">Rincian Pesanan</div>
+          <div class="order-list" id="modalOrderList"></div>
+
+          <div style="margin-top:8px">
+            <label class="muted">Nama / Meja (opsional)</label>
+            <input id="custName" placeholder="Contoh: Cikal / Meja 3" style="width:100%;padding:8px;border-radius:8px;border:1px solid #eee;margin-top:6px">
+          </div>
+
+          <div style="margin-top:12px">
+            <label class="muted">Catatan (opsional)</label>
+            <textarea id="custNote" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid #eee;margin-top:6px" placeholder="Request: kurang gula, sambal extra..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-right">
+          <div class="muted">Total & Metode Pembayaran</div>
+          <div style="margin:8px 0;font-weight:800;font-size:18px" id="modalTotal">Rp0</div>
+
+          <div style="margin-top:8px">
+            <div class="pay-option" onclick="selectPay('qris')">
+              <input type="radio" name="pay" id="pay-qris" value="QRIS">
+              <label for="pay-qris"> QRIS (Scan)</label>
+            </div>
+            <div class="pay-option" onclick="selectPay('cash')">
+              <input type="radio" name="pay" id="pay-cash" value="CASH">
+              <label for="pay-cash"> Cash (Tunai)</label>
+            </div>
+            <div class="pay-option" onclick="selectPay('transfer')">
+              <input type="radio" name="pay" id="pay-transfer" value="TRANSFER">
+              <label for="pay-transfer"> Transfer Bank</label>
+            </div>
+
+            <div id="paymentDetails" style="margin-top:10px"></div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button class="btn" onclick="konfirmasiKirim()">Konfirmasi & Kirim ke WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------------------------
+   Data menu (sesuai foto)
+   price in integer (Rupiah)
+   image: representatif dari Unsplash/Pexels
+   --------------------------- */
+const nomorWA = "628123456789"; // Ganti dengan nomor WhatsApp café (format international tanpa +)
+
+const menuData = {
+  kopi: [
+    {nama:"Kopi Susu", harga:12000, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"},
+    {nama:"Cappuccino", harga:12000, img:"https://images.unsplash.com/photo-1511920170033-f8396924c348?w=800"},
+    {nama:"Mochachino", harga:14000, img:"https://images.unsplash.com/photo-1511407397940-d57f68e81203?w=800"},
+    {nama:"Kopi Karamel", harga:14000, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"},
+    {nama:"Kopi Hazelnut", harga:14000, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"},
+    {nama:"Kopi Aren", harga:14000, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"},
+    {nama:"Kopi Vanilla", harga:14000, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"},
+    {nama:"Kopi Pandan", harga:14000, img:"https://images.unsplash.com/photo-1525391311253-1f3a3a3fda5c?w=800"},
+    {nama:"Americano", harga:10000, img:"https://images.unsplash.com/photo-1525253086316-d0c936c814f8?w=800"},
+    {nama:"Kopi Tubruk", harga:6000, img:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800"}
+  ],
+  prei: [
+    {nama:"Choco Almond", harga:14000, img:"https://images.unsplash.com/photo-1542444459-db1cfb58bd1a?w=800"},
+    {nama:"Milky Chocolate", harga:13000, img:"https://images.unsplash.com/photo-1613470209773-67d5e74c0cf1?w=800"},
+    {nama:"Melon Squash", harga:10000, img:"https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=800"},
+    {nama:"Lime Squash", harga:10000, img:"https://images.unsplash.com/photo-1582719478174-8f3e8bf35c9d?w=800"},
+    {nama:"Mango Squash", harga:10000, img:"https://images.unsplash.com/photo-1592928302911-7dbd6f6a4c6d?w=800"},
+    {nama:"Grape Squash", harga:10000, img:"https://images.unsplash.com/photo-1561047030-a46a3b8d6a40?w=800"},
+    {nama:"Red Velvet", harga:12000, img:"https://images.unsplash.com/photo-1523987355523-c7b5b9d6a8d7?w=800"},
+    {nama:"Matcha", harga:12000, img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=800"},
+    {nama:"Taro", harga:12000, img:"https://images.unsplash.com/photo-1584270354949-1f7f8e2e6b9b?w=800"},
+    {nama:"Lychee Tea", harga:8000, img:"https://images.unsplash.com/photo-1524594154908-3f9b3a8c1d7f?w=800"},
+    {nama:"Lemon Tea", harga:8000, img:"https://images.unsplash.com/photo-1510627498534-cf7e9002facc?w=800"},
+    {nama:"Jasmine Tea", harga:5000, img:"https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?w=800"}
+  ],
+  camilan: [
+    {nama:"Mix Platter (Kentang, Sosis, Nugget)", harga:12000, img:"https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=800"},
+    {nama:"Otak Otak", harga:10000, img:"https://images.unsplash.com/photo-1542444459-db1cfb58bd1a?w=800"},
+    {nama:"Kentang Goreng", harga:12000, img:"https://images.unsplash.com/photo-1551218808-94e220e084d2?w=800"},
+    {nama:"Sosis Goreng", harga:10000, img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=800"},
+    {nama:"Nugget Goreng", harga:12000, img:"https://images.unsplash.com/photo-1550547660-d9450f859349?w=800"},
+    {nama:"Cireng", harga:10000, img:"https://images.unsplash.com/photo-1617191514256-6c2d9d6c9b8b?w=800"},
+    {nama:"Pentol Goreng", harga:12000, img:"https://images.unsplash.com/photo-1597301501023-6b3b7f8c0f5c?w=800"},
+    {nama:"Roti Panggang (Coklat/Keju)", harga:8000, img:"https://images.unsplash.com/photo-1540854748147-1a1f9d0f1f5f?w=800"},
+    {nama:"Risoles", harga:8000, img:"https://images.unsplash.com/photo-1604908177522-0b7d9b5e6a5a?w=800"}
+  ],
+  penyet: [
+    {nama:"Ayam Penyet Sak Segone", harga:16000, img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=800"},
+    {nama:"Tempe Penyet Sak Segone", harga:12000, img:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800"},
+    {nama:"Telur Penyet Sak Segone", harga:12000, img:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800"},
+    {nama:"Pentol Penyet Sak Segone", harga:12000, img:"https://images.unsplash.com/photo-1597301501023-6b3b7f8c0f5c?w=800"},
+    {nama:"Ayam Geprek Sak Segone", harga:12000, img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=800"},
+    {nama:"Chicken Ricebowl (Blackpepper/Spicy Mayo)", harga:15000, img:"https://images.unsplash.com/photo-1604908177522-0b7d9b5e6a5a?w=800"}
+  ]
+};
+
+/* ---------- aplikasi state ---------- */
+const pesanan = {}; // key: nama item -> {nama,harga,jumlah}
+
+/* ---------- render grid per kategori ---------- */
+function renderGrid(cat, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  menuData[cat].forEach((it, idx) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="thumb"><img loading="lazy" src="${it.img}" alt="${it.nama}"></div>
+      <h3>${it.nama}</h3>
+      <div class="muted">${formatPrice(it.harga)}</div>
+      <div class="controls">
+        <div class="qty-controls">
+          <button aria-label="kurangi" onclick="ubahJumlah('${it.nama}', ${it.harga}, -1)">−</button>
+          <span id="qty-${escapeId(it.nama)}">0</span>
+          <button aria-label="tambah" onclick="ubahJumlah('${it.nama}', ${it.harga}, 1)">+</button>
+        </div>
+        <div style="text-align:right" class="muted">Rp${(it.harga).toLocaleString()}</div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function escapeId(name){ return name.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_\-]/g,''); }
+
+/* ---------- init render ---------- */
+renderGrid('kopi','grid-kopi');
+renderGrid('prei','grid-prei');
+renderGrid('camilan','grid-camilan');
+renderGrid('penyet','grid-penyet');
+updateOrderBar();
+
+/* ---------- utils ---------- */
+function formatPrice(n){ return 'Rp' + n.toLocaleString(); }
+
+/* ---------- ubah jumlah item ---------- */
+function ubahJumlah(nama, harga, delta){
+  if(!pesanan[nama]) pesanan[nama] = { nama, harga, jumlah:0 };
+  pesanan[nama].jumlah += delta;
+  if(pesanan[nama].jumlah < 0) pesanan[nama].jumlah = 0;
+  if(pesanan[nama].jumlah === 0) delete pesanan[nama];
+  const el = document.getElementById('qty-' + escapeId(nama));
+  if(el) el.innerText = pesanan[nama]?.jumlah || 0;
+  updateOrderBar();
+}
+
+/* ---------- tampilkan ringkasan di order bar ---------- */
+function updateOrderBar(){
+  const total = Object.values(pesanan).reduce((s,i)=>s+i.harga*i.jumlah,0);
+  const count = Object.values(pesanan).reduce((s,i)=>s+i.jumlah,0);
+  const totalEl = document.getElementById('orderTotal');
+  const countEl = document.getElementById('orderCount');
+
+  if(count === 0){
+    totalEl.innerText = 'Belum ada pesanan';
+    countEl.innerText = '';
+  } else {
+    totalEl.innerText = `${count} item • Total ${formatPrice(total)}`;
+    countEl.innerText = `${Object.values(pesanan).map(i=>i.nama + ' x' + i.jumlah).join(' • ')}`;
+  }
+}
+
+/* ---------- reset pesanan ---------- */
+function resetPesanan(){
+  if(!confirm('Reset semua pesanan?')) return;
+  for(const k in pesanan) delete pesanan[k];
+  // reset UI counters
+  const qtyEls = document.querySelectorAll('[id^="qty-"]');
+  qtyEls.forEach(e=>e.innerText='0');
+  updateOrderBar();
+}
+
+/* ---------- Modal handling ---------- */
+const modal = document.getElementById('modal');
+function bukaModal(){
+  if(Object.keys(pesanan).length === 0){
+    alert('Belum ada pesanan. Silakan pilih menu terlebih dahulu.');
+    return;
+  }
+  renderModalOrder();
+  modal.classList.add('show');
+}
+function tutupModal(){ modal.classList.remove('show'); }
+
+/* ---------- render modal order list ---------- */
+let selectedPayment = ''; // qris | cash | transfer
+function renderModalOrder(){
+  const listEl = document.getElementById('modalOrderList');
+  listEl.innerHTML = '';
+  const items = Object.values(pesanan);
+  let total = 0;
+  items.forEach(it=>{
+    const row = document.createElement('div');
+    const subtotal = it.harga * it.jumlah;
+    total += subtotal;
+    row.innerHTML = `<div>${it.nama} x${it.jumlah}</div><div>${formatPrice(subtotal)}</div>`;
+    listEl.appendChild(row);
+  });
+  document.getElementById('modalTotal').innerText = formatPrice(total);
+
+  // reset payment UI
+  selectedPayment = '';
+  document.getElementById('paymentDetails').innerHTML = '';
+  document.querySelectorAll('input[name="pay"]').forEach(i=>i.checked=false);
+}
+
+/* ---------- pilih metode pembayaran ---------- */
+function selectPay(method){
+  selectedPayment = method;
+  // UI radio toggle
+  document.getElementById('pay-qris').checked = (method === 'qris');
+  document.getElementById('pay-cash').checked = (method === 'cash');
+  document.getElementById('pay-transfer').checked = (method === 'transfer');
+
+  const details = document.getElementById('paymentDetails');
+  details.innerHTML = '';
+  if(method === 'qris'){
+    // placeholder QR image (ganti dengan QRIS sesungguhnya)
+    details.innerHTML = `
+      <div class="bank-details">
+        <div style="font-weight:700;margin-bottom:8px">QRIS - Scan untuk bayar</div>
+        <img class="qr-img" src="https://upload.wikimedia.org/wikipedia/commons/8/8f/QR_Code_example.svg" alt="QRIS (placeholder)">
+        <div class="muted" style="margin-top:8px">Setelah scan, konfirmasi pembayaran via WhatsApp.</div>
+      </div>
+    `;
+  } else if(method === 'transfer'){
+    details.innerHTML = `
+      <div class="bank-details">
+        <div style="font-weight:700">Transfer Bank</div>
+        <div style="margin-top:6px">Bank: BCA<br>Nomor: 1234567890<br>Atas Nama: KSIX Café</div>
+        <div class="muted" style="margin-top:8px">Sertakan bukti transfer saat mengirimkan bukti pembayaran.</div>
+      </div>
+    `;
+  } else if(method === 'cash'){
+    details.innerHTML = `
+      <div class="bank-details">
+        <div style="font-weight:700">Bayar Tunai</div>
+        <div class="muted" style="margin-top:8px">Silakan pilih ini jika ingin membayar saat pesanan diambil / diantar.</div>
+      </div>
+    `;
+  }
+}
+
+/* ---------- konfirmasi kirim (membangun pesan WA) ---------- */
+function konfirmasiKirim(){
+  if(!selectedPayment){
+    alert('Silakan pilih metode pembayaran (QRIS / Cash / Transfer).');
+    return;
+  }
+  // build message
+  const items = Object.values(pesanan);
+  let pesan = `Halo KSIX Cafe! Saya ingin memesan:%0A`;
+  items.forEach(i=>{
+    pesan += `- ${i.nama} x${i.jumlah} = ${i.harga*i.jumlah} IDR%0A`;
+  });
+  const total = items.reduce((s,i)=>s+i.harga*i.jumlah,0);
+  pesan += `%0ATotal: ${total} IDR%0A`;
+  pesan += `Metode Pembayaran: ${selectedPayment.toUpperCase()}%0A`;
+
+  const name = document.getElementById('custName').value.trim();
+  const note = document.getElementById('custNote').value.trim();
+  if(name) pesan += `Nama/Meja: ${encodeURIComponent(name)}%0A`;
+  if(note) pesan += `Catatan: ${encodeURIComponent(note)}%0A`;
+
+  // add small instructions for QRIS/Transfer
+  if(selectedPayment === 'qris'){
+    pesan += `%0A(Saya akan melakukan scan QRIS dan mengirim bukti jika perlu)`;
+  } else if(selectedPayment === 'transfer'){
+    pesan += `%0A(Terima kasih, saya akan transfer dan kirim bukti transfer)`;
+  } else if(selectedPayment === 'cash'){
+    pesan += `%0A(Saya akan membayar tunai saat pengambilan / pengantaran)`;
+  }
+
+  // open WA
+  const winUrl = `https://wa.me/${nomorWA}?text=${encodeURIComponent(decodeURIComponent(pesan))}`;
+  window.open(winUrl, '_blank');
+
+  // close modal and optionally reset
+  tutupModal();
+}
+
+/* ---------- helper to expose payment details area ID ---------- */
+const paymentDetailsContainer = document.getElementById('paymentDetails');
+
+/* make selectPay accessible when clicking the pay-option container */
+document.querySelectorAll('.pay-option').forEach(el=>{
+  el.addEventListener('click', ()=> {
+    const radio = el.querySelector('input[type=radio]');
+    if(radio){
+      const v = radio.id;
+      if(v === 'pay-qris') selectPay('qris');
+      if(v === 'pay-cash') selectPay('cash');
+      if(v === 'pay-transfer') selectPay('transfer');
+    }
+  });
+});
+</script>
+</body>
+</html>
